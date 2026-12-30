@@ -1,51 +1,87 @@
-# InboxFerry
+<p align="center">
+  <img src="docs/inboxferry.svg" width="100%" alt="InboxFerry · 多个邮箱，一个收件箱" />
+</p>
 
-[![Tests](https://github.com/IshimiYokoyama/InboxFerry/actions/workflows/tests.yml/badge.svg)](https://github.com/IshimiYokoyama/InboxFerry/actions/workflows/tests.yml)
-[![License MIT](https://img.shields.io/badge/license-MIT-15765b)](LICENSE)
-[English](README.en.md)
+<p align="center">
+  <a href="https://github.com/IshimiYokoyama/InboxFerry/releases/latest"><img src="https://img.shields.io/github/v/release/IshimiYokoyama/InboxFerry?label=release&amp;color=106c70" alt="Latest release" /></a>
+  <a href="https://github.com/IshimiYokoyama/InboxFerry/actions/workflows/tests.yml"><img src="https://github.com/IshimiYokoyama/InboxFerry/actions/workflows/tests.yml/badge.svg" alt="Tests" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-276392" alt="Python 3.10+" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8060a8" alt="MIT License" /></a>
+</p>
 
-把多个邮箱的新邮件汇到常用收件箱。每个来源只读检查 INBOX，通过你授权的 SMTP 账号转发正文和附件。适合没有内置自动转发功能、但允许第三方客户端和邮件转发的邮箱。
+<p align="center"><strong>学校、工作和个人邮箱的新邮件，都转到你常看的收件箱。</strong></p>
 
-```text
-  学校邮箱  ── IMAP 993 ──► school ──┐
-                                       ├── SMTP 465 / 587 ──► 常用邮箱
-  工作邮箱  ── IMAP 993 ──► work   ──┘
-                             InboxFerry
-```
+<p align="center">
+  简体中文 · <a href="README.en.md">English</a>　｜　<a href="#快速开始">快速开始</a> · <a href="#接入多个邮箱">多邮箱示例</a> · <a href="#常用命令">常用命令</a> · <a href="#常见问题">常见问题</a> · <a href="#贡献者">贡献者</a>
+</p>
 
-每条路线都有独立的服务、凭据和队列。只需要出站连接，无需开通 25 端口、配置 MX 或对外提供邮件服务。纯 Python 标准库，使用 systemd 管理。
+**InboxFerry** 在你的 Linux 服务器上运行。它通过 IMAP 只读检查收件箱，用你授权的 SMTP 账号把新邮件和附件发到指定地址。收件方能正常收信即可，**无需提供目标邮箱密码**。
 
-## 一条命令安装
+| 原件留在原处 | 断线后接着转 | 只需出站连接 |
+| :--- | :--- | :--- |
+| 跳过历史邮件，不删除原件，不改变已读状态。 | 每个来源独立保存进度和队列，重启后继续处理。 | 无需开放 25 端口、设置 MX 记录或运行邮件服务器。 |
 
-适用于运行 systemd 250+ 的 Linux，例如 Ubuntu 24.04 和 Debian 12。需要 Python 3.10+、Git 和系统 CA 证书。请先确认邮箱服务商和组织允许把邮件转发到目标地址。
+## 快速开始
+
+准备一台可信的 Linux 主机，例如 Ubuntu 24.04 或 Debian 12。需要 **systemd 250+**、**Python 3.10+**、Git 和系统 CA 证书。程序只用 Python 标准库。
 
 ```bash
 git clone --depth 1 https://github.com/IshimiYokoyama/InboxFerry.git && sudo bash InboxFerry/install.sh
 ```
 
-安装脚本从本地仓库复制文件，启动交互向导。运行前可以先查看 [install.sh](install.sh) 和 [配置向导](inboxferry)。如果使用压缩包，在解压后的目录里执行 `sudo bash install.sh` 即可。
+也可以[下载发行版](https://github.com/IshimiYokoyama/InboxFerry/releases/latest)，解压后在项目目录运行 `sudo bash install.sh`。运行前可查看[安装脚本](install.sh)和[配置向导](inboxferry)。
 
-1. 输入来源邮箱和唯一的接收地址。**接收邮箱无需提供密码**，请仔细核对拼写。
-2. 填写服务商公布的 IMAP 和 SMTP 主机名。SMTP 默认使用来源账号，也可以指定独立的授权发信账号。选择 465 直接加密或 587 强制 STARTTLS。
-3. 按需设置主题前缀、检查间隔、保护阈值和告警。核对服务器和收件人后，输入客户端授权码，输入时不回显。
-4. 向导会检查只读 IMAP、SMTP 登录和本机凭据加密。首次扫描成功后显示 `Ready / 已启用`，不会发送测试邮件。之后可向来源邮箱发一封新邮件做端到端确认。
+| 向导步骤 | 需要填写的内容 |
+| :--- | :--- |
+| **1 · 选择邮箱** | 来源邮箱和一个固定接收地址。请仔细核对接收地址。 |
+| **2 · 配置收发** | 填写服务商公布的 IMAP 和 SMTP 主机名。收信用 `993`，发信选 `465` 直接加密或 `587` 强制 STARTTLS。发信账号可单独指定。 |
+| **3 · 设置规则** | 可选主题前缀。默认每 20 秒检查一次，滚动一小时保护阈值为 100，暂停时尝试发送一次告警。 |
+| **4 · 确认授权** | 确认服务器和收件人，再输入客户端授权码。输入时不回显。验证登录、加密凭据并完成首次扫描后，向导会显示 `Ready / 已启用`。 |
 
-默认路线名为 `main`。再加一个邮箱只需运行 `sudo inboxferry setup work`。每条路线可以指向同一个收件箱，或分别指向不同地址。每个来源只配置一次，避免重复转发。
+向导不会发测试邮件。看到就绪提示后，给来源邮箱发一封**新邮件**，再检查目标邮箱即可验证完整链路。
 
-## 日常管理
+> [!IMPORTANT]
+> 请先确认邮箱服务商和组织允许转发。来源需支持 IMAP 密码登录，发信账号需支持 SMTP AUTH。使用完整的常规 ASCII 邮箱地址和密码或客户端授权码。仅支持 OAuth、客户端证书或交互式网页登录的账号暂时无法接入。
+
+## 接入多个邮箱
+
+第一次安装会创建名为 `main` 的转发规则。假设你已把学校邮箱接到常用邮箱，并设置了 `[学校]` 前缀，现在想再接一个工作邮箱。
+
+```bash
+sudo inboxferry setup work
+```
+
+在向导里填入工作邮箱，把接收地址设成同一个常用邮箱，再将前缀设为 `[工作]`。两封邮件到达后，在同一个收件箱里就能看出各自的来源。
+
+| 来源 | 规则名 | 目标收件箱中的主题 |
+| :--- | :--- | :--- |
+| 学校邮箱 | `main` | **[学校]** 周五选课时间调整 |
+| 工作邮箱 | `work` | **[工作]** 项目评审会议纪要 |
+
+每条规则有独立的凭据、队列和限流计数，也可以分别投递到不同地址。每个来源只配置一次，避免重复转发。
+
+> [!TIP]
+> 副本以授权的 SMTP 账号发出，正文顶部列出原发件人和时间，随后是原正文、内嵌图片和附件。**直接回复副本会发给转发账号**。要回复原发件人，请回到来源邮箱操作。
+
+## 常用命令
+
+把 `main` 换成对应的规则名即可。例如，查看工作邮箱日志用 `sudo inboxferry logs work`。
 
 | 操作 | 命令 |
-| --- | --- |
-| 列出路线 | `sudo inboxferry list` |
-| 检查运行状态 | `sudo inboxferry status main` |
+| :--- | :--- |
+| 列出规则 | `sudo inboxferry list` |
+| 检查服务状态 | `sudo inboxferry status main` |
 | 查看最近 50 行日志 | `sudo inboxferry logs main` |
-| 轮换客户端授权码或调整阈值 | `sudo inboxferry setup main` |
-| 暂停到下次启动 | `sudo inboxferry stop main` |
-| 恢复或重启 | `sudo inboxferry start main` 或 `sudo inboxferry restart main` |
+| 更新授权码、前缀、检查间隔或阈值 | `sudo inboxferry setup main` |
+| 临时暂停或恢复 | `sudo inboxferry stop main` · `sudo inboxferry start main` |
+| 重启服务 | `sudo inboxferry restart main` |
 | 停止并取消开机自启 | `sudo systemctl disable --now inboxferry@main` |
-| 重新启用开机自启并启动 | `sudo systemctl enable --now inboxferry@main` |
+| 恢复开机自启并立即启动 | `sudo systemctl enable --now inboxferry@main` |
 
-**升级**时在仓库目录运行以下命令。安装程序不会改动已保存的凭据或队列。请逐一重启需要升级的路线。
+<details>
+<summary><strong>升级程序，保留凭据和转发进度</strong></summary>
+
+在用 Git 克隆的仓库目录里执行以下命令。安装完成后，分别重启每条正在运行的规则。
 
 ```bash
 git pull --ff-only
@@ -53,32 +89,78 @@ sudo bash install.sh --install-only
 sudo inboxferry restart main
 ```
 
-## 邮件如何处理
+</details>
 
-- **从启用时开始。** 初次验证记下当前最大的 UID，跳过旧邮件。之后每 20 秒检查一次，使用只读模式和 `BODY.PEEK[]`。不会删除原件，也不会把未读标为已读。只检查 INBOX，不检查垃圾箱和其他文件夹。
-- **只转发一份到固定地址。** 新邮件以授权账号为发件人。正文顶部列出原发件人和时间，后面附原 MIME 正文、内嵌图片和附件。原邮件的抄送、密送和回复地址不会用作投递地址。回复副本会发给转发账号。
-- **保护发信额度。** 每条路线分别统计最近 60 分钟内发现的新增邮件数和实际提交尝试数，重试也计入。任一项达到阈值（默认 100）即暂停，继续登记新邮件。一次发现 100 封时会先暂停，不会先发完 100 封。两项都低于阈值后自动恢复。若开启告警，每次暂停只向固定目标尝试发送一次无原文的提示，使用同一 SMTP 通道，失败不重复发送。
-- **重启续传。** SQLite 记录 UID、进度、计数和重试时间。发送失败会退避重试，最长间隔 30 分钟。源邮件在重试前被删除或移出 INBOX 时可能无法转发。若服务商已收信但确认响应丢失，重试可能产生重复副本。日志里的 `accepted` 表示 SMTP 服务商已接受提交，最终到达仍受投递策略影响。
-- **防止循环。** 跳过带有 `X-InboxFerry` 标记的副本和投递报告。请勿配置相互指向的别名或转发规则，第三方可能剥离标记。来源身份或 UIDVALIDITY 改变时停止，避免错误重放。
+<details>
+<summary><strong>停用单条规则或卸载整个程序</strong></summary>
 
-## 使用边界与隐私
+停用时先取消对应规则的开机自启并停止服务，再撤销它的客户端授权码。`stop` 只会临时停止，主机重启后仍可能自动启动。
 
-来源需要支持 993 TLS 上的 IMAP 用户名和密码登录，发信账号需要支持 465 或 587 上的 SMTP AUTH。账号使用完整的常规 ASCII 邮箱地址和客户端密码或授权码。仅支持 OAuth 的账号、要求客户端证书的服务及需要交互式网页登录的流程暂不支持。收件方只需能正常收信。没有历史迁移、双向同步、内容分类或通知机器人。
+彻底卸载前请先停用所有规则，再移除 `/opt/inboxferry`、`/usr/local/sbin/inboxferry` 和 `/etc/systemd/system/inboxferry@.service`，运行 `sudo systemctl daemon-reload`。确认待发记录不再需要后，分别清理各条规则的凭据和状态目录。
 
-凭据经 `systemd-creds` 使用本机密钥加密后保存在 `/etc/inboxferry/<名称>.cred`。队列位于 `/var/lib/inboxferry-<名称>/state.db`。程序不会在队列中保存正文或附件，日志仅记录运行状态、UID 和错误类型。**主机管理员有能力读取凭据和运行时内容**。选择可信主机，为每条路线单独生成可撤销的授权码。收到的链接和附件仍可能有害。
+</details>
 
-## 排错和停用
+## 常见问题
 
-- 登录失败时，按向导最后显示的阶段核对 IMAP 或 SMTP 的主机名、端口、第三方客户端开关和授权码。发信服务商可能要求单独的授权码。
-- 遇到 `UIDVALIDITY changed` 或凭据与数据库不匹配时，保留原文件，检查服务商是否迁移了邮箱。确认要重新建立起点时，先禁用旧路线，再用新名称配置。新路线会跳过当时已有的邮件。
-- 停用时先取消该路线开机自启并撤销对应授权码。需要彻底卸载时，先停用所有路线，再移除 `/opt/inboxferry`、`/usr/local/sbin/inboxferry`、`/etc/systemd/system/inboxferry@.service` 并运行 `sudo systemctl daemon-reload`。确认不再需要待发记录后，再分别清理对应凭据和状态目录。
+<details>
+<summary><strong>突然来了 100 封邮件，会全部转出去吗？</strong></summary>
 
-## 测试和许可
+按默认设置，一次发现 100 封时会在第一封发出前暂停。每条规则分别统计过去 60 分钟内的新增邮件数和提交尝试数，重试也计入提交尝试。任一计数达到阈值就会暂停，期间继续登记新邮件。两个计数都低于阈值后，队列自动恢复。
+
+开启告警时，每次暂停只向固定接收地址尝试发送一封不含原文的通知。告警走同一 SMTP 账号，失败后不会重复发送。
+
+</details>
+
+<details>
+<summary><strong>为什么有些邮件没转过来，或者出现了重复副本？</strong></summary>
+
+- 初次验证只记下最大的 UID，随后只读检查 INBOX。其他文件夹、历史邮件、投递报告和带有 `X-InboxFerry` 标记的副本会跳过。请避免让别名和转发规则相互指向。
+- 转发失败会逐步延长重试间隔，最长 30 分钟。如果原件在重试前移出 INBOX 或被删除，程序可能无法再取到它。
+- 日志里的 `accepted` 表示 SMTP 服务商接受了提交，最终投递仍取决于服务商和收件方。若提交成功但确认响应丢失，重试可能产生重复副本。
+- 原邮件的抄送、密送或回复地址不会成为转发目标。每条规则只投递给向导中确认的接收地址。
+
+</details>
+
+<details>
+<summary><strong>登录失败或出现 UIDVALIDITY changed，怎么恢复？</strong></summary>
+
+登录失败时，根据向导最后显示的阶段检查主机名、端口、第三方客户端开关和授权码。部分服务商要求收发信使用不同的授权码。
+
+邮箱身份或 UIDVALIDITY 改变时，程序会停止以防重放旧邮件。先保留原有凭据和数据库，确认服务商是否迁移了邮箱。若决定重新建立起点，先禁用原规则，再用新名称配置。新规则会跳过当时已有的邮件。
+
+</details>
+
+<details>
+<summary><strong>服务器会保存什么？管理员能看到邮件吗？</strong></summary>
+
+| 数据 | 存储方式 |
+| :--- | :--- |
+| 凭据 | `systemd-creds` 用本机密钥加密，保存在 `/etc/inboxferry/<名称>.cred`。 |
+| 队列 | `/var/lib/inboxferry-<名称>/state.db` 保存 UID、进度、计数和重试时间，不保存正文或附件。 |
+| 日志 | 记录运行状态、UID、计数和错误类型。 |
+
+**主机管理员能接触凭据和处理中的邮件内容。** 请使用可信主机，为不同账号单独生成可撤销的授权码，并谨慎打开转发的链接和附件。
+
+</details>
+
+<details>
+<summary><strong>开发者如何在没有真实邮箱的情况下测试？</strong></summary>
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-测试使用保留域名和模拟邮箱。安装 OpenSSL 命令行工具后，TLS 集成测试会在本机回环地址上验证 IMAP、SMTP 465 和 STARTTLS 587，不需要真实邮箱。
+测试使用保留域名和模拟邮箱。安装 OpenSSL 命令行工具后，TLS 集成测试会在本机回环地址上验证 IMAP 和两种 SMTP 加密模式。[查看持续集成结果](https://github.com/IshimiYokoyama/InboxFerry/actions/workflows/tests.yml)
 
-[MIT License](LICENSE)
+</details>
+
+## 贡献者
+
+| 成员 | 角色 | 贡献 |
+| --- | --- | --- |
+| [**IshimiYokoyama**](https://github.com/IshimiYokoyama) | 项目发起人及维护者 | 确定使用场景和部署方案，参与真实邮箱收发验证 |
+| [**OpenAI Codex**](https://openai.com/codex/) | AI 编程助手 | 转发程序、部署脚本、自动化测试、文档和插画 |
+
+<p align="center">
+  <a href="LICENSE">MIT License</a> · <a href="https://github.com/IshimiYokoyama/InboxFerry/issues">反馈问题</a> · <a href="README.en.md">English</a>
+</p>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">InboxFerry</title>
+  <desc id="desc">A small blue ferry carries a golden envelope past a lighthouse under the stars.</desc>
+  <defs>
+    <linearGradient id="sky" x2=".91" y2=".52">
+      <stop stop-color="#08162e"/><stop offset=".55" stop-color="#112b51"/><stop offset="1" stop-color="#21628b"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".1" y2="1">
+      <stop stop-color="#1b6f91"/><stop offset="1" stop-color="#0b2549"/>
+    </linearGradient>
+    <linearGradient id="lamp">
+      <stop stop-color="#fff4c2" stop-opacity="0"/><stop offset="1" stop-color="#ffedaf" stop-opacity=".48"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#ffe3a4"/><stop offset="1" stop-color="#ffb652"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#83f5e3" stop-opacity=".36"/><stop offset="1" stop-color="#52cbea" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame"><rect width="1200" height="340" rx="24"/></clipPath>
+    <path id="spark" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8" fill="#fff5c6"/>
+    <path id="gull" d="M0 0 Q8-3 15 5 Q20-5 29-6" fill="none" stroke="#ddeff6" stroke-width="3" stroke-linecap="round"/>
+    <g id="porthole" stroke="#091e38" stroke-width="4"><circle r="10" fill="#fff8da"/><circle r="3.5" fill="#226387" stroke="none"/></g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="340" fill="url(#sky)"/>
+    <circle cx="913" cy="202" r="300" fill="url(#aura)"/>
+    <g fill="#a8d9eb">
+      <circle cx="22" cy="86" r="1.4"/><circle cx="387" cy="75" r="2.2"/><circle cx="184" cy="26" r="1.3"/>
+      <circle cx="543" cy="57" r="1.5"/><circle cx="627" cy="116" r="2"/><circle cx="828" cy="34" r="1.5"/>
+      <circle cx="696" cy="30" r="2"/><circle cx="584" cy="180" r="1.4"/><circle cx="789" cy="86" r="1.5"/>
+      <circle cx="942" cy="19" r="2"/><circle cx="1059" cy="83" r="1.6"/><circle cx="1150" cy="51" r="2.3"/>
+      <circle cx="1161" cy="151" r="1.3"/><circle cx="57" cy="218" r="1.6"/><circle cx="523" cy="234" r="2"/>
+    </g>
+    <use xlink:href="#spark" x="469" y="43"/><use xlink:href="#spark" x="589" y="91"/>
+    <use xlink:href="#spark" x="751" y="52"/><use xlink:href="#spark" x="1037" y="39"/>
+    <use xlink:href="#spark" x="1158" y="104"/><use xlink:href="#spark" x="659" y="167"/>
+    <circle cx="952" cy="100" r="84" fill="#ffdfab" opacity=".06"/>
+    <circle cx="952" cy="100" r="68" fill="#ffdfab" opacity=".1"/>
+    <circle cx="952" cy="100" r="54" fill="#ffdfa1"/>
+    <path d="M946 122h47q5-14 21-13 5-13 20-10t16 16q18-1 24 13H946a3 3 0 0 1 0-6" fill="#5294ab"/>
+    <path d="M808 90h67q8-11 20-7 12 0 15 8h20" fill="none" stroke="#94c7cf" stroke-width="6" stroke-linecap="round"/>
+    <path d="M505 270l97-48 53 13 75-37 51 23 117-50 91 39 45-29 42 8 67-40 57 9v127H505" fill="#24597a"/>
+    <path d="M507 270l123-30 61-13 53 10 100-32 73 18 75-22 31 3 37-8 40 8 52-16 48-6v85" fill="#174467"/>
+    <path d="M846 95l240 23v9l-240 47z" fill="url(#lamp)"/>
+    <!-- The light station on the headland. -->
+    <g stroke="#0c2947" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M1067 224l12-88h21l12 88" fill="#fff1d9"/>
+      <path d="M1075 166l28-6 3 18-34 7zm-5 39 38-8 3 17-43 9" fill="#f97856" stroke="none"/>
+      <path d="M1089 105V91m-17 44h35v6h-35z" fill="#214569"/>
+      <path d="M1078 135v-20h23v20" fill="#ffdc88"/>
+      <path d="M1072 115l17-14 18 14z" fill="#fb825a"/>
+      <path d="M1087 151h5m-5 37h5" stroke-linecap="round"/>
+      <path d="M1114 218v-25h39v25" fill="#fff0ce"/>
+      <path d="M1108 193l14-15h23l14 15z" fill="#ee7250"/>
+    </g>
+    <path d="M991 253l42-22 15-15 28-5 31 5 27-10 21 4 45-13v71z" fill="#0c2c4c"/>
+    <path d="M0 273q167 14 313-4t280-12q173 8 295-2t312-2v90H0" fill="url(#sea)"/>
+    <path d="M0 262q150 27 291 7t277-15q124 15 305 0t327-2" fill="none" stroke="#58bcc8" opacity=".66" stroke-width="2"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M1107 261h34m-79 9h61m-29 8h14m-93 7h82m-36 8h67m-51 9h24" stroke="#fdde95" stroke-width="4" opacity=".73"/>
+      <path d="M27 293h54m-7 9h107m156-23h87m-63 10h36m72-25h80m-27 7h57m451 2h40m92 28h68" stroke="#52c8cf" stroke-width="3" opacity=".62"/>
+      <path d="M552 224c49 1 40-64 120-99 65-29 99 6 82 24-19 21-52-13-19-44 20-19 40-27 62-35" stroke="#80ece5" stroke-width="2.8" stroke-dasharray="5 10"/>
+    </g>
+    <g transform="translate(796 69) rotate(-16)" stroke-linejoin="round">
+      <path d="M0 0l67-8-26 38-15-16L10 24l3-16z" fill="#edfbff"/>
+      <path d="M13 8l54-16-41 22-16 10z" fill="#5bc8d3"/>
+      <path d="M10 24l9-12 7 2z" fill="#2480a2"/>
+    </g>
+    <use xlink:href="#gull" transform="translate(656 76) scale(.8)"/>
+    <use xlink:href="#gull" transform="translate(689 86) scale(.55)"/>
+    <!-- The mail ferry. -->
+    <g stroke="#091e38" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M907 176V105" fill="none"/>
+      <path d="M906 108l-42-9 8 14-10 12 44 3z" fill="#ff7859" stroke-width="4"/>
+      <path d="M735 244v-31h268v31" fill="none"/>
+      <g transform="translate(755 156) rotate(-8 65 45)">
+        <rect x="-9" y="7" width="133" height="83" rx="10" fill="#65d8ce"/>
+        <rect width="136" height="87" rx="10" fill="url(#paper)"/>
+        <path d="M3 81l49-41m82 41L83 40" fill="none" stroke="#c97837" stroke-width="3"/>
+        <path d="M3 8l57 43q8 6 16 0l57-43" fill="#fff1c5" stroke="#693c36" stroke-width="4"/>
+        <circle cx="68" cy="51" r="10" fill="#ff745a" stroke="#82392f" stroke-width="3"/>
+      </g>
+      <path d="M890 232v-42h15v-31h62l22 44v29z" fill="#fff7df"/>
+      <path d="M891 158h81l-6-12h-64z" fill="#38c8bf"/>
+      <path d="M916 169h18v22h-18zm28 0h16l10 22h-26z" fill="#215677" stroke-width="3"/>
+      <path d="M895 206h94" stroke="#ff8154" stroke-width="8"/>
+      <path d="M689 221l249 3 103-20-16 29-44 44-233 1-44-18z" fill="#39d7c8"/>
+      <path d="M703 248l245-1 76-16-43 46H748l-44-17z" fill="#116e90" stroke-width="4"/>
+      <path d="M695 225l242 3 95-18" fill="none" stroke="#e5fff8" stroke-width="4"/>
+      <path d="M783 235h52" stroke="#126187" stroke-width="4"/>
+      <use xlink:href="#porthole" x="883" y="246"/><use xlink:href="#porthole" x="919" y="246"/>
+      <use xlink:href="#porthole" x="955" y="241"/>
+      <circle cx="747" cy="241" r="22" fill="#fff9e2"/><circle cx="747" cy="241" r="10" fill="#155979" stroke-width="3"/>
+      <path d="M735 229l2 2m20 20 2 2m0-24-2 2m-20 20-2 2" stroke="#ff6849" stroke-width="10"/>
+    </g>
+    <path d="M532 285q53-21 98-13 11-16 35-5 13-18 41-5 18-11 41 3l82 4 74-1 59-6q21-17 35-9 24-14 33-1l-14 10 54 6q-56 3-88 15l-339 19z" fill="#d9fffa"/>
+    <path d="M0 294q141 25 307 8t275-16q52-12 104-3t151-6q74 6 161-4 103 24 202-3v70H0" fill="#125378"/>
+    <path d="M0 307q113 28 250 7t293-2q166-29 268-13t230-2q67-7 159-4v47H0" fill="#0a3055"/>
+    <g stroke-linecap="round" fill="none" stroke-width="4">
+      <path d="M72 320h74m209-14h58m12 0h13m117 7h73m-37-22h131m72-7h76m55 12h72m136-14h72" stroke="#53bec8" opacity=".7"/>
+      <path d="M671 312h122m22 0h21m-93 12h68m45-22h39m-507 21h94m549-14h69" stroke="#2a7f99"/>
+    </g>
+    <g font-family="Arial, 'Liberation Sans', sans-serif">
+      <g fill="none" stroke="#66e0cf" stroke-linecap="round" stroke-width="3.2">
+        <rect x="68" y="63" width="32" height="22" rx="4"/><path d="M70 66l14 10 14-10"/>
+      </g>
+      <text x="117" y="81" font-size="17" font-weight="700" letter-spacing="3.5" fill="#97e9df">IMAP  /  SMTP</text>
+      <text x="61" y="181" font-size="100" letter-spacing="-4" font-weight="700" fill="#f7faff">Inbox<tspan fill="#63e4cf">Ferry</tspan></text>
+      <text x="69" y="230" font-size="26" fill="#d0e4f5" letter-spacing=".4">Many inboxes. One destination.</text>
+    </g>
+  </g>
+</svg>
