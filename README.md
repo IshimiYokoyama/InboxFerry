@@ -12,10 +12,12 @@
 <p align="center"><strong>学校、工作和个人邮箱的新邮件，都转到你常看的收件箱。</strong></p>
 
 <p align="center">
-  简体中文 · <a href="README.en.md">English</a>　｜　<a href="#快速开始">快速开始</a> · <a href="#接入多个邮箱">多邮箱示例</a> · <a href="#常用命令">常用命令</a> · <a href="#常见问题">常见问题</a> · <a href="#贡献者">贡献者</a>
+  简体中文 · <a href="README.en.md">English</a>　｜　<a href="#快速开始">快速开始</a> · <a href="#接入多个邮箱">多邮箱示例</a> · <a href="#常用命令">常用命令</a> · <a href="#常见问题">常见问题</a>
 </p>
 
-**InboxFerry** 在你的 Linux 服务器上运行。它通过 IMAP 只读检查收件箱，用你授权的 SMTP 账号把新邮件和附件发到指定地址。收件方能正常收信即可，**无需提供目标邮箱密码**。
+**InboxFerry** 主要面向没有内置自动转发功能的邮箱，最初的使用场景是把东北大学（NEU）学生邮箱的新邮件转到常用收件箱。
+
+它在你的 Linux 服务器上运行，通过 IMAP 只读检查收件箱，用你授权的 SMTP 账号把新邮件和附件发到指定地址。收件方能正常收信即可，**无需提供目标邮箱密码**。
 
 | 原件留在原处 | 断线后接着转 | 只需出站连接 |
 | :--- | :--- | :--- |
@@ -153,31 +155,6 @@ python3 -m unittest discover -s tests -v
 测试使用保留域名和模拟邮箱。安装 OpenSSL 命令行工具后，TLS 集成测试会在本机回环地址上验证 IMAP 和两种 SMTP 加密模式。[查看持续集成结果](https://github.com/IshimiYokoyama/InboxFerry/actions/workflows/tests.yml)
 
 </details>
-
-## 贡献者
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://github.com/IshimiYokoyama">
-        <img src="https://avatars.githubusercontent.com/u/75107749?v=4&amp;s=128" width="64" height="64" alt="" /><br />
-        <strong>IshimiYokoyama</strong>
-      </a><br />
-      <sub>项目发起人及维护者</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://github.com/codex">
-        <img src="https://avatars.githubusercontent.com/u/267193182?v=4&amp;s=128" width="64" height="64" alt="" /><br />
-        <strong>OpenAI Codex</strong>
-      </a><br />
-      <sub>AI 编程助手</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">确定使用场景和部署方案，参与真实邮箱收发验证。</td>
-    <td align="center">编写转发程序、部署脚本、自动化测试和文档，绘制项目插画。</td>
-  </tr>
-</table>
 
 <p align="center">
   <a href="LICENSE">MIT License</a> · <a href="https://github.com/IshimiYokoyama/InboxFerry/issues">反馈问题</a> · <a href="README.en.md">English</a>

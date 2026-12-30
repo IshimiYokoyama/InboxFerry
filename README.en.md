@@ -12,10 +12,12 @@
 <p align="center"><strong>Bring new mail from school, work and personal accounts into the inbox you check.</strong></p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · English　｜　<a href="#quick-start">Quick start</a> · <a href="#multiple-inboxes">Multiple inboxes</a> · <a href="#commands">Commands</a> · <a href="#faq">FAQ</a> · <a href="#contributors">Contributors</a>
+  <a href="README.md">简体中文</a> · English　｜　<a href="#quick-start">Quick start</a> · <a href="#multiple-inboxes">Multiple inboxes</a> · <a href="#commands">Commands</a> · <a href="#faq">FAQ</a>
 </p>
 
-**InboxFerry** runs on your Linux server. It checks each inbox over read-only IMAP and forwards new messages and attachments through an SMTP account you authorize. **No destination password is required.**
+**InboxFerry** was built for mailboxes that lack automatic forwarding, starting with a student account at Northeastern University (NEU) in China.
+
+It runs on your Linux server, checks each inbox over read-only IMAP and forwards new messages and attachments through an SMTP account you authorize. **No destination password is required.**
 
 | Keep originals intact | Resume after downtime | Outbound connections only |
 | :--- | :--- | :--- |
@@ -153,31 +155,6 @@ python3 -m unittest discover -s tests -v
 Tests use reserved domains and simulated mailboxes. With the OpenSSL command available, the integration test exercises IMAP and both SMTP encryption modes over loopback. [View CI results](https://github.com/IshimiYokoyama/InboxFerry/actions/workflows/tests.yml)
 
 </details>
-
-## Contributors
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://github.com/IshimiYokoyama">
-        <img src="https://avatars.githubusercontent.com/u/75107749?v=4&amp;s=128" width="64" height="64" alt="" /><br />
-        <strong>IshimiYokoyama</strong>
-      </a><br />
-      <sub>Creator &amp; maintainer</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://github.com/codex">
-        <img src="https://avatars.githubusercontent.com/u/267193182?v=4&amp;s=128" width="64" height="64" alt="" /><br />
-        <strong>OpenAI Codex</strong>
-      </a><br />
-      <sub>AI coding assistant</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">Project direction, deployment decisions and live mailbox validation.</td>
-    <td align="center">Forwarding logic, installer, automated tests, documentation and illustration.</td>
-  </tr>
-</table>
 
 <p align="center">
   <a href="LICENSE">MIT License</a> · <a href="https://github.com/IshimiYokoyama/InboxFerry/issues">Report an issue</a> · <a href="README.md">简体中文</a>
