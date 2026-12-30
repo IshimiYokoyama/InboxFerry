@@ -156,10 +156,28 @@ python3 -m unittest discover -s tests -v
 
 ## 贡献者
 
-| 成员 | 角色 | 贡献 |
-| --- | --- | --- |
-| [**IshimiYokoyama**](https://github.com/IshimiYokoyama) | 项目发起人及维护者 | 确定使用场景和部署方案，参与真实邮箱收发验证 |
-| [**OpenAI Codex**](https://openai.com/codex/) | AI 编程助手 | 转发程序、部署脚本、自动化测试、文档和插画 |
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://github.com/IshimiYokoyama">
+        <img src="https://avatars.githubusercontent.com/u/75107749?v=4&amp;s=128" width="64" height="64" alt="" /><br />
+        <strong>IshimiYokoyama</strong>
+      </a><br />
+      <sub>项目发起人及维护者</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/codex">
+        <img src="https://avatars.githubusercontent.com/u/267193182?v=4&amp;s=128" width="64" height="64" alt="" /><br />
+        <strong>OpenAI Codex</strong>
+      </a><br />
+      <sub>AI 编程助手</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">确定使用场景和部署方案，参与真实邮箱收发验证。</td>
+    <td align="center">编写转发程序、部署脚本、自动化测试和文档，绘制项目插画。</td>
+  </tr>
+</table>
 
 <p align="center">
   <a href="LICENSE">MIT License</a> · <a href="https://github.com/IshimiYokoyama/InboxFerry/issues">反馈问题</a> · <a href="README.en.md">English</a>

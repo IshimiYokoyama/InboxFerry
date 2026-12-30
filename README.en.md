@@ -156,10 +156,28 @@ Tests use reserved domains and simulated mailboxes. With the OpenSSL command ava
 
 ## Contributors
 
-| Contributor | Role | Contributions |
-| --- | --- | --- |
-| [**IshimiYokoyama**](https://github.com/IshimiYokoyama) | Creator & maintainer | Project direction, deployment decisions and live mailbox validation |
-| [**OpenAI Codex**](https://openai.com/codex/) | AI coding assistant | Implementation, installer, tests, documentation and illustration |
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://github.com/IshimiYokoyama">
+        <img src="https://avatars.githubusercontent.com/u/75107749?v=4&amp;s=128" width="64" height="64" alt="" /><br />
+        <strong>IshimiYokoyama</strong>
+      </a><br />
+      <sub>Creator &amp; maintainer</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/codex">
+        <img src="https://avatars.githubusercontent.com/u/267193182?v=4&amp;s=128" width="64" height="64" alt="" /><br />
+        <strong>OpenAI Codex</strong>
+      </a><br />
+      <sub>AI coding assistant</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">Project direction, deployment decisions and live mailbox validation.</td>
+    <td align="center">Forwarding logic, installer, automated tests, documentation and illustration.</td>
+  </tr>
+</table>
 
 <p align="center">
   <a href="LICENSE">MIT License</a> · <a href="https://github.com/IshimiYokoyama/InboxFerry/issues">Report an issue</a> · <a href="README.md">简体中文</a>
