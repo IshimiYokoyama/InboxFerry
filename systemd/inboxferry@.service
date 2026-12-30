@@ -1,0 +1,42 @@
+[Unit]
+Description=InboxFerry read-only mail forwarding (%i)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/inboxferry/%i.cred
+
+[Service]
+Type=notify
+NotifyAccess=main
+DynamicUser=yes
+StateDirectory=inboxferry-%i
+StateDirectoryMode=0700
+LoadCredentialEncrypted=account:/etc/inboxferry/%i.cred
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B -u /opt/inboxferry/worker.py
+Restart=on-failure
+RestartSec=45
+RestartPreventExitStatus=78
+TimeoutStartSec=150
+TimeoutStopSec=120
+LimitCORE=0
+MemoryMax=512M
+TasksMax=12
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

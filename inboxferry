@@ -1,0 +1,171 @@
+#!/usr/bin/python3 -I
+"""Interactive local administrator commands. Credentials never enter argv."""
+import argparse
+import fcntl
+import getpass
+import json
+import os
+from pathlib import Path
+import re
+import resource
+import subprocess
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/opt/inboxferry")
+import transport as mail
+
+BASE = Path("/etc/inboxferry")
+
+
+def ask(label, default=""):
+    suffix = f" [{default}]" if default else ""
+    value = input(label + suffix + " > ").strip()
+    return value or str(default)
+
+
+def yes(label, default=False):
+    return ask(label + " (y/n)", "y" if default else "n").lower() in ("yes", "y")
+
+
+def credential(command, data):
+    args = ["systemd-creds", command, "--name=account"]
+    if command == "encrypt":
+        args.append("--with-key=host")
+    result = subprocess.run(args + ["-", "-"], input=data, capture_output=True,
+                            check=True, timeout=30)
+    if not result.stdout:
+        raise RuntimeError("No credential output")
+    return result.stdout
+
+
+def save(path, blob):
+    with tempfile.NamedTemporaryFile(dir=BASE, delete=False) as temp:
+        temp.write(blob)
+        temp.flush()
+        os.fsync(temp.fileno())
+    os.replace(temp.name, path)
+
+
+def read_route(old):
+    cfg = {}
+    print("Use trusted provider hostnames and app passwords. No test email will be sent.")
+    print("请填写服务商官方地址及客户端授权码。验证时不会发送测试邮件。")
+    if old:
+        print("Updating the existing route. Source, sender, target and progress are preserved.")
+        for field in ("source", "target", "imap_host", "smtp_host", "sender", "smtp_port"):
+            cfg[field] = old[field]
+    else:
+        cfg["source"] = ask("Source mailbox / 来源邮箱")
+        cfg["target"] = ask("Forward to / 接收邮箱")
+        cfg["imap_host"] = ask("IMAP host / 收信服务器 (TLS 993)").lower()
+        cfg["smtp_host"] = ask("SMTP host / 发信服务器").lower()
+        cfg["smtp_port"] = int(ask("SMTP port / 端口 (465 TLS, 587 STARTTLS)", "465"))
+        cfg["sender"] = ask("SMTP account / 发信邮箱", cfg["source"])
+
+    prefix = ask("Subject prefix / 主题前缀 (- = none)", old.get("prefix") or "-")
+    cfg["prefix"] = "" if prefix == "-" else prefix
+    cfg["poll"] = int(ask("Check interval / 检查间隔 (seconds)", old.get("poll", 20)))
+    cfg["limit"] = int(ask("Rolling hour threshold / 一小时保护阈值", old.get("limit", 100)))
+    cfg["alert"] = yes("One alert email per pause / 暂停时发一次告警", old.get("alert", True))
+    print(f'\nIMAP  {cfg["source"]} @ {cfg["imap_host"]}:993')
+    print(f'SMTP  {cfg["sender"]} @ {cfg["smtp_host"]}:{cfg["smtp_port"]}')
+    print(f'To    {cfg["target"]}\n')
+    if not yes("Confirm hosts and forwarding of new mail including attachments / 确认地址并转发新增邮件和附件"):
+        raise SystemExit("Cancelled. No changes made.")
+    cfg["imap_password"] = getpass.getpass("IMAP app password / 收信授权码 > ")
+    if cfg["source"] == cfg["sender"] and yes(
+        "Use this password on the specified SMTP host too / 同一授权码也用于上述发信服务器",
+        cfg["imap_host"] == cfg["smtp_host"],
+    ):
+        cfg["smtp_password"] = cfg["imap_password"]
+    else:
+        cfg["smtp_password"] = getpass.getpass("SMTP app password / 发信授权码 > ")
+    mail.validate(cfg)
+    return cfg
+
+
+def setup(name, unit):
+    if not sys.stdin.isatty() or not sys.stderr.isatty():
+        raise SystemExit("Run setup interactively in a terminal.")
+    token = BASE / (name + ".cred")
+    state = Path("/var/lib") / ("inboxferry-" + name) / "state.db"
+    with (BASE / ".setup-lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        original = token.read_bytes() if token.exists() else None
+        if bool(original) != state.exists():
+            raise SystemExit("Credential and state do not match. Recover the pair or choose a new route name.")
+        old = json.loads(credential("decrypt", original)) if original else {}
+        cfg = read_route(old)
+        print("Checking read-only IMAP / 验证只读收信…", flush=True)
+        with mail.inbox(cfg) as im:
+            validity, baseline = mail.checkpoint(im)
+            mail.uids(im, baseline)  # verify incremental search before installing
+            if old:
+                if old["validity"] != validity or mail.identity(old) != mail.identity(cfg):
+                    raise SystemExit("Mailbox identity changed. Review it before creating a new route.")
+                baseline = old["baseline"]
+            print("Checking SMTP login / 验证发信登录…", flush=True)
+            with mail.outgoing(cfg) as client:
+                if client.noop()[0] != 250:
+                    raise RuntimeError("SMTP check failed")
+        cfg.update(validity=validity, baseline=baseline)
+        print("Encrypting locally / 正在本机加密…", flush=True)
+        blob = credential("encrypt", json.dumps(cfg).encode())
+        if json.loads(credential("decrypt", blob)) != cfg:
+            raise RuntimeError("Credential verification failed")
+        save(token, blob)
+        print("Waiting for first scan / 等待首次扫描…", flush=True)
+        try:
+            subprocess.run(["systemctl", "enable", unit], check=True)
+            subprocess.run(["systemctl", "restart", unit], check=True)
+            subprocess.run(["systemctl", "is-active", "--quiet", unit], check=True)
+        except (subprocess.CalledProcessError, KeyboardInterrupt):
+            if original:
+                save(token, original)
+                subprocess.run(["systemctl", "restart", "--no-block", unit])
+            else:
+                subprocess.run(["systemctl", "disable", "--now", unit])
+                if not state.exists():
+                    token.unlink(missing_ok=True)
+            raise
+    print(f"Ready / 已启用  {unit}\n  sudo inboxferry logs {name}")
+
+
+def main():
+    os.umask(0o077)
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    parser = argparse.ArgumentParser(description="InboxFerry route management")
+    parser.add_argument("command", choices=["setup", "list", "status", "start", "stop", "restart", "logs"])
+    parser.add_argument("name", nargs="?", default="main")
+    args = parser.parse_args()
+    if os.geteuid():
+        raise SystemExit("Please run with sudo")
+    if not re.fullmatch("[a-z][a-z0-9_-]{0,23}", args.name):
+        raise SystemExit("Use a short route name, e.g. main, work or school.")
+    unit = f"inboxferry@{args.name}.service"
+    if args.command == "setup":
+        setup(args.name, unit)
+    elif args.command == "list":
+        for path in sorted(BASE.glob("*.cred")):
+            print(path.stem)
+    elif args.command == "logs":
+        os.execvp("journalctl", ["journalctl", "--no-pager", "-n", "50", "-u", unit])
+    else:
+        if not (BASE / (args.name + ".cred")).exists():
+            raise SystemExit("Unknown route. Use setup first.")
+        os.execvp("systemctl", ["systemctl", "--no-pager", args.command, unit])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        sys.exit("Cancelled.")
+    except ValueError as exc:
+        if type(exc) is ValueError and str(exc).startswith(("Expected ", "Invalid ", "Use ", "Choose ", "Target ")):
+            sys.exit(str(exc))
+        sys.exit("Invalid input or service response. Check the last step.")
+    except Exception as exc:
+        sys.exit(f"Setup failed ({type(exc).__name__}). Check the last step and provider settings.")
